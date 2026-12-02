@@ -11,9 +11,10 @@ and sends it to all players; a player who joins gets the boosts with the product
   mission all mean: no change allowed.
 
 ## A change
-- **MP-010** A click on the server (single player or host) sets the boost right away and, when something changed,
-  sends `ProductionBoostEvent` with the production point, the line id and the multiplier to every client. A click
-  by a player who may not change the boost does nothing and sends nothing.
+- **MP-010** A click on the server (single player or host) sets the boost right away and, when the change is made
+  (a known line and a multiplier of 1, 2, 5 or 10, even the one the line already has), sends `ProductionBoostEvent`
+  with the production point, the line id and the multiplier to every client. A click by a player who may not change
+  the boost does nothing and sends nothing.
 - **MP-011** A click on a client sets nothing locally: it sends the event to the server.
 - **MP-012** The event is written as: the production point (node object), the line id (string), the multiplier
   (UInt8); it is read in the same order.

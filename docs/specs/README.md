@@ -14,7 +14,7 @@ used again.
 | [storage.md](storage.md) | The production's storage capacity, following the highest boost | `STORAGE-` |
 | [multiplayer.md](multiplayer.md) | Who may change the boost, the change event, the data a joining player gets | `MP-` |
 | [savegame.md](savegame.md) | `productionBoost.xml` in the savegame: saving and loading | `SAVE-` |
-| [menu.md](menu.md) | The tick boxes in the Production Chains menu: drawing, clicks, refresh | `MENU-` |
+| [menu.md](menu.md) | The check boxes in the Production Chains menu: drawing, clicks, refresh | `MENU-` |
 | [package.md](package.md) | modDesc, shipped files, the hooks on the game's classes, numbers in the docs | `PKG-` |
 
 Tags at the end of a requirement: `[manual]` only checkable in the game (no test needed), `[todo]` planned, not built.

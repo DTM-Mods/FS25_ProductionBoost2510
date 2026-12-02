@@ -20,7 +20,7 @@
 - Untested.
 
 ## 1.0.0.0 (2026-11-13) - First version
-- New "PRODUCTION LINE BOOST %" tick boxes in the Production Chains menu, between PRODUCTION and RECIPE: 1x, 2x, 5x, 10x.
+- New "PRODUCTION LINE BOOST %" check boxes in the Production Chains menu, between PRODUCTION and RECIPE: 1x, 2x, 5x, 10x.
 - Every product (production line) has its own setting. Works on every production: base game, maps and mods.
 - 2x / 5x / 10x multiplies cycles per month and costs per month. The recipe per cycle stays the same, so materials used
   and product made per month go up by the same amount. Example: Paper Factory carton roll at 10x = 240 cycles and

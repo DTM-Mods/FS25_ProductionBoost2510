@@ -102,7 +102,10 @@ def the_menu_is_hooked():
     check(game.ev("loggedAtGameOpen") is False, "PKG-011 the mod's part runs before the menu's own opening")
     check(game.ev("F:mouseEvent(0.01, 0.01, true, false, 1, false)") == "menu handled" and game.ev("#menuClicks") == 1,
           "PKG-011 the mouse handling goes around the menu's own, which still gets other clicks")
-    check(game.ev("InGameMenuProductionFrame.mouseEvent ~= nil"), "PKG-011 (the mouse handler is hooked)")
+    game.run("clearDrawn(); F:draw(); hit = ProductionBoostMenu.hitAreas[2]")
+    check(game.ev("F:mouseEvent((hit.x1 + hit.x2) / 2, (hit.y1 + hit.y2) / 2, true, false, 1, false)") is True
+          and game.ev("#menuClicks") == 1 and game.mult("A") == 2,
+          "PKG-011 through the hooked mouse handling a click on a box is the mod's, the menu's own doesn't get it")
     bare = new_game(setup="InGameMenuProductionFrame = nil")
     check(bare.logged("WARNING: [ProductionBoost] InGameMenuProductionFrame not found, boost boxes will not be shown")
           is not None, "PKG-011 without the menu class the log warns")

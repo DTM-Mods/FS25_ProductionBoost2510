@@ -165,6 +165,11 @@ def only_inside_the_visible_panel():
         game = menu_game(frame_opts=opts)
         draw(game)
         check((len(game.texts()) == 5) == drawn and (game.ev("#ProductionBoostMenu.hitAreas") == 4) == drawn, msg)
+    game = menu_game(frame_opts="{panelSize = {0.3, 0.8}}")
+    draw(game)
+    right = max(r["x"] + r["w"] for r in game.rects())
+    check(len(game.texts()) == 5 and right > 0.6,
+          f"MENU-005 a block reaching past the right edge of the visible part is still drawn (right edge {right})")
     game = menu_game()
     game.run("F.root.clipping = true; F.root.absSize = {1, 0.5}")
     draw(game)
@@ -212,8 +217,8 @@ def box_colors():
     s = L["box_h"] * 0.13
     check(len(ticks) == 18 and all(x5 <= r["x"] and r["x"] + r["w"] <= x5 + L["box_w"] and y5 <= r["y"]
                                    and r["y"] + r["h"] <= y5 + L["box_h"] for r in ticks),
-          f"MENU-007 the 5x box is filled green with a dark tick of small squares inside it ({len(ticks)} squares)")
-    check(all(near(r["h"], s) and near(r["w"], s / ASPECT) for r in ticks), "MENU-007 the tick's squares are square on screen")
+          f"MENU-007 the 5x box is filled green with a dark check mark of small squares inside it ({len(ticks)} squares)")
+    check(all(near(r["h"], s) and near(r["w"], s / ASPECT) for r in ticks), "MENU-007 the check mark's squares are square on screen")
     check(len(rects) == 4 + 3 + 18, "MENU-007 nothing else is drawn")
     check(all(text_color(t) == WHITE for t in game.texts()), "MENU-007 heading and labels are white")
 
@@ -226,7 +231,7 @@ def grayed_out_for_other_players():
     check([color(r) for r in edge_rects(game)] == [GREEN_DIM] * 4, "MENU-008 dim green borders for a non-manager")
     check([text_color(t) for t in texts[1:]] == [GRAY] * 4, "MENU-008 gray labels")
     check(text_color(texts[0]) == WHITE, "MENU-008 (the heading stays white)")
-    check(len([r for r in game.rects() if color(r) == TICK]) == 18, "MENU-008 the current boost still shows its tick")
+    check(len([r for r in game.rects() if color(r) == TICK]) == 18, "MENU-008 the current boost still shows its check mark")
     check(game.ev("#ProductionBoostMenu.hitAreas") == 0, "MENU-008 no click areas")
 
 
@@ -263,6 +268,11 @@ def clicking_a_box():
     check(r is True and game.mult("A") == 10, "MENU-020 a click on the end of the label counts, up to the box's top")
     r = click(game, L["boxes"][3] + 0.001, by)
     check(r is True and game.ev("#broadcasts") == 2, "MENU-020 a click on the current multiplier is used up but asks for nothing")
+    game.run('P.productionsIdToObj.a = nil')
+    before = game.ev("#broadcasts")
+    r = click(game, L["boxes"][1] + 0.001, by)
+    check(r is True and game.ev("#broadcasts") == before and game.ev("#menuClicks") == 0 and game.mult("A") == 10,
+          "MENU-020 a click for a line the point no longer has is used up but asks for nothing")
     client = new_game(server=False)
     client.run('P = newPoint(); A = newLine(P, "a", "Carton Roll"); F = newFrame(P, A); clearDrawn(); F:draw()')
     click(client, L["boxes"][1] + 0.001, by)
@@ -339,3 +349,8 @@ def no_refresh_when_not_showing_it():
     game.run("F.productsList.path = {1, 1}")
     game.setm("P", "a", 1)
     check(game.ev("#F.refreshed") == 1, "MENU-031 (and again once a product is selected)")
+    check(game.setm("P", "a", 3) is False and game.setm("P", "zzz", 5) is False and game.ev("#F.refreshed") == 1,
+          "MENU-031 not when the change is refused (a multiplier that isn't 1/2/5/10, an unknown line)")
+    game.run("F.onListSelectionChanged = nil")
+    check(game.setm("P", "a", 2) is True and game.ev("#F.refreshed") == 1 and game.ev("F.detailsList.updates") == 1,
+          "MENU-031 not when the menu has no product-selected handler")

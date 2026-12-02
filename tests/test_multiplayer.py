@@ -75,8 +75,13 @@ def a_click_on_the_server():
           "MP-010 the event carries the point, the line id and the multiplier")
     game.run('ProductionBoost.requestChange(P, "a", 3)')
     check(game.ev("#broadcasts") == 1 and game.mult("A") == 5, "MP-010 a change that isn't made sends nothing")
+    game.run('ProductionBoost.requestChange(P, "zzz", 2)')
+    check(game.ev("#broadcasts") == 1, "MP-010 an unknown line sends nothing")
+    game.run('ProductionBoost.requestChange(P, "a", 5)')
+    check(game.ev("#broadcasts") == 2 and game.ev("broadcasts[2].mult") == 5 and game.mult("A") == 5,
+          "MP-010 the multiplier the line already has is a change made too: it is sent again")
     game.run('ProductionBoost.requestChange(Q, "d", 2)')
-    check(game.mult("D") == 1 and game.ev("#broadcasts") == 1,
+    check(game.mult("D") == 1 and game.ev("#broadcasts") == 2,
           "MP-010 a click by a player who may not change it does nothing and sends nothing")
 
 
@@ -144,6 +149,9 @@ def accepted_changes_are_sent_only_when_made():
     check(server.ev("#broadcasts") == 1, "MP-014 an unknown line id sends nothing")
     transfer(client, 'ProductionBoostEvent.new(P, "b", 3)', server, "newConnection(false, newUser(11))")
     check(server.ev("#broadcasts") == 1 and server.mult("B") == 10, "MP-014 a multiplier that isn't 1/2/5/10 sends nothing")
+    transfer(client, 'ProductionBoostEvent.new(P, "b", 10)', server, "newConnection(false, newUser(11))")
+    check(server.ev("#broadcasts") == 2 and server.ev("broadcasts[2].mult") == 10,
+          "MP-014 the multiplier the line already has is made and sent again")
 
 
 @test

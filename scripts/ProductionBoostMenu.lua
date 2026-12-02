@@ -1,4 +1,4 @@
--- ProductionBoostMenu: draws "PRODUCTION LINE BOOST %" and the 1x / 2x / 5x / 10x tick boxes in the Production Chains
+-- ProductionBoostMenu: draws "PRODUCTION LINE BOOST %" and the 1x / 2x / 5x / 10x check boxes in the Production Chains
 -- menu, in the empty space above "RECIPE: ...", and handles mouse clicks on them.
 -- The menu's own Lua/XML is not readable (encrypted), so the recipe heading is found at runtime by its text and
 -- everything is placed relative to it. Sizes are multiples of the heading's text size so they follow the UI scale.
@@ -12,7 +12,7 @@ ProductionBoostMenu.loggedNoAnchor = false
 -- layout, in multiples of the recipe heading's text size (measured on the approved mockups)
 local L = {
     headingOffset = 5.1,  -- heading center above the recipe heading center
-    boxesOffset = 2.7,    -- tick box center above the recipe heading center
+    boxesOffset = 2.7,    -- check box center above the recipe heading center
     centreX = 18.4,       -- block center, right of the recipe heading's left edge
     headingSize = 1.1,
     labelSize = 1.33,
@@ -81,7 +81,7 @@ local function rect(x, y, w, h, c)
     drawFilledRect(x, y, w, h, c[1], c[2], c[3], c[4])
 end
 
--- tick mark made of small squares along two lines
+-- check mark made of small squares along two lines
 local function drawTick(x, y, w, h)
     local s = h * 0.13
     local sx = s / g_screenAspectRatio
