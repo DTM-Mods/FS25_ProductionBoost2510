@@ -11,9 +11,9 @@ ProductionBoostMenu.loggedNoAnchor = false
 
 -- layout, in multiples of the recipe heading's text size (measured on the approved mockups)
 local L = {
-    headingOffset = 5.1,  -- heading centre above the recipe heading centre
-    boxesOffset = 2.7,    -- tick box centre above the recipe heading centre
-    centreX = 18.4,       -- block centre, right of the recipe heading's left edge
+    headingOffset = 5.1,  -- heading center above the recipe heading center
+    boxesOffset = 2.7,    -- tick box center above the recipe heading center
+    centreX = 18.4,       -- block center, right of the recipe heading's left edge
     headingSize = 1.1,
     labelSize = 1.33,
     box = 1.48,

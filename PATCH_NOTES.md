@@ -25,7 +25,7 @@
 - 2x / 5x / 10x multiplies cycles per month and costs per month. The recipe per cycle stays the same, so materials used
   and product made per month go up by the same amount. Example: Paper Factory carton roll at 10x = 240 cycles and
   $1,200 a month instead of 24 cycles and $120.
-- Multiplayer: only the farm manager can change it; other players see it greyed out.
+- Multiplayer: only the farm manager can change it; other players see it grayed out.
 - Saved with the savegame (`productionBoost.xml` in the savegame folder). Lines not saved start at 1x.
 - Mouse only for now (click a box).
 - Works alongside Factory Profit Calculator: if it (or another mod) sets a line's speed, the boost is put back on top
