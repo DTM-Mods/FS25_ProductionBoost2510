@@ -69,6 +69,21 @@ def capacities_changed_by_someone_else_become_the_original():
 
 
 @test
+def small_capacities_have_a_fixed_tolerance():
+    game = new_game()
+    game.run('P = newPoint({capacity = 0.04}); A = newLine(P, "a")')
+    game.setm("P", "a", 2)
+    game.run("P.storage.capacity = 0.08 + 0.5e-6")   # 6 millionths of 0.08, but less than 0.000001
+    game.setm("P", "a", 5)
+    check(near(game.ev("P.storage.capacity"), 0.2, 1e-12),
+          "STORAGE-004 a capacity below 1 less than 0.000001 off keeps the remembered original")
+    game.run("P.storage.capacity = 0.2 + 3e-6")
+    game.setm("P", "a", 1)
+    check(near(game.ev("P.storage.capacity"), 0.04 + 3e-6 / 5, 1e-12),
+          "STORAGE-004 a capacity below 1 more than 0.000001 off is a change: the new original is taken")
+
+
+@test
 def lowering_never_removes_stock():
     game = game_with_point()
     game.setm("P", "a", 10)

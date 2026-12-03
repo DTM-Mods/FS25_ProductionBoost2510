@@ -113,6 +113,22 @@ def values_changed_by_someone_else_become_the_original():
 
 
 @test
+def values_below_1_have_a_fixed_tolerance():
+    game = game_with_line()
+    base = 24 / 1440   # cycles per minute, below 1
+    game.setm("P", "carton", 2)
+    # 0.5e-6 off is 15 millionths of 0.033, but less than 0.000001: still the remembered original
+    game.run(f"A.cyclesPerMinute = {2 * base} + 0.5e-6")
+    game.setm("P", "carton", 5)
+    check(near(game.field("A", "cyclesPerMinute"), 5 * base, 1e-12),
+          "BOOST-013 a value below 1 that is less than 0.000001 off keeps the remembered original")
+    game.run(f"A.cyclesPerMinute = {5 * base} + 3e-6")
+    game.setm("P", "carton", 1)
+    check(near(game.field("A", "cyclesPerMinute"), base + 3e-6 / 5, 1e-12),
+          "BOOST-013 a value below 1 that is more than 0.000001 off is a change: the new original is taken")
+
+
+@test
 def the_patch_notes_example():
     game = new_game()
     game.run('P = newPoint(); A = newLine(P, "cartonRoll", "Carton Roll", 24, 120)')
@@ -139,6 +155,16 @@ def the_check_puts_the_boost_back():
     game.setm("P", "carton", 1)
     game.setm("P", "carton", 2)
     check(near(game.field("A", "cyclesPerMonth"), 60), "BOOST-020 later boosts start from the new original")
+    # values below 1 (per minute): 0.000001 is the tolerance
+    base = 24 / 1440
+    game.run(f"A.cyclesPerMinute = {2 * base} + 0.5e-6")
+    game.update(2000)
+    check(near(game.field("A", "cyclesPerMinute"), 2 * base + 0.5e-6, 1e-12),
+          "BOOST-020 a value below 1 less than 0.000001 off the boosted value is left alone")
+    game.run(f"A.cyclesPerMinute = {2 * base} + 3e-6")
+    game.update(2000)
+    check(near(game.field("A", "cyclesPerMinute"), (2 * base + 3e-6) * 2, 1e-12),
+          "BOOST-020 a value below 1 more than 0.000001 off is the new original, boosted again")
 
 
 @test

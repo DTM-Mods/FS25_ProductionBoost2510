@@ -351,6 +351,10 @@ def no_refresh_when_not_showing_it():
     check(game.ev("#F.refreshed") == 1, "MENU-031 (and again once a product is selected)")
     check(game.setm("P", "a", 3) is False and game.setm("P", "zzz", 5) is False and game.ev("#F.refreshed") == 1,
           "MENU-031 not when the change is refused (a multiplier that isn't 1/2/5/10, an unknown line)")
+    game.run("F.productsList = nil")
+    check(game.setm("P", "a", 5) is True and game.ev("#F.refreshed") == 1 and game.ev("F.detailsList.updates") == 1,
+          "MENU-031 not when the menu has no product list")
+    game.run("F.productsList = {path = {1, 1}, getSelectedPath = function(self) return 1, 1 end}")
     game.run("F.onListSelectionChanged = nil")
     check(game.setm("P", "a", 2) is True and game.ev("#F.refreshed") == 1 and game.ev("F.detailsList.updates") == 1,
           "MENU-031 not when the menu has no product-selected handler")

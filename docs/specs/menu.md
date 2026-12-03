@@ -6,9 +6,9 @@ its text size.
 ## Drawing
 - **MENU-001** With a product line selected, the menu shows the heading `PRODUCTION LINE BOOST %` (l10n `pb_heading`)
   and four boxes labeled `1x`, `2x`, `5x` and `10x`, left to right.
-- **MENU-002** The block is anchored to the recipe heading: the first visible text element (searching the menu's
-  elements depth first) whose text has a colon and ends with the line's name in any case, and is longer than the
-  name. A line without a name gets no block.
+- **MENU-002** The block is anchored to the recipe heading: the first visible text element with a text size (searching
+  the menu's elements depth first) whose text has a colon and ends with the line's name in any case, and is longer
+  than the name. A line without a name gets no block.
 - **MENU-003** Without a recipe heading nothing is drawn, and the log says `could not find the recipe heading for
   '<name>'; boost boxes not shown` once per opening of the menu.
 - **MENU-004** Sizes and places, with T the recipe heading's text size: the heading text is 1.1 T high, bold and
@@ -41,6 +41,6 @@ its text size.
 - **MENU-030** After a boost change, if the menu is visible and shows that production point (or no point is
   selected), the menu's own "product selected" handler runs again for the selected product, so the cycles and costs
   per month show the new numbers, and the details list keeps its scroll position.
-- **MENU-031** No refresh happens when the menu is not open or not visible, shows another production point, has
-  no product selected or no "product selected" handler, or when the change was refused (an unknown line or a
-  multiplier that isn't 1, 2, 5 or 10).
+- **MENU-031** No refresh happens when the menu is not open or not visible, shows another production point, has no
+  product list, no product selected or no "product selected" handler, or when the change was refused (an unknown line
+  or a multiplier that isn't 1, 2, 5 or 10).
