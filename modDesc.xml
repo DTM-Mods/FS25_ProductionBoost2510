@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
 <modDesc descVersion="116">
     <author>PropaineX</author>
-    <version>1.1.0.3</version>
+    <version>1.1.0.4</version>
     <title>
         <en>Production Boost</en>
     </title>
@@ -22,13 +22,16 @@ Works with every production: base game, maps and mod productions.
 
 Multiplayer: only the farm manager can change the boost. Everyone else sees the setting grayed out. Settings are saved with the savegame.
 
-Changelog 1.1.0.3:
-- Description in GIANTS' ModHub layout (category, price, upkeep or hotkeys at the top).]]></en>
+Changelog 1.1.0.4:
+- Fixed: a line's speed set by another mod (such as Factory Profit Calculator) is now boosted the same way everywhere, so a boosted line no longer runs at a fraction of its boost.
+- Fixed: the storage's boost is put back too when another mod changes its capacity.
+- Fixed: a farm manager who switched to another farm can no longer change the old farm's boost.
+- German text for the "PRODUCTION LINE BOOST %" heading.]]></en>
         <de><![CDATA[Beschreibung: Beschleunigt jede Produktionslinie 1x, 2x, 5x oder 10x, für jedes Produkt einzeln einstellbar.
-Tastenkombinationen: keine, der Boost wird im Menü Produktionsketten eingestellt: ein Produkt wählen und unter "PRODUCTION LINE BOOST %" ein Kästchen ankreuzen.
+Tastenkombinationen: keine, der Boost wird im Menü Produktionsketten eingestellt: ein Produkt wählen und unter "PRODUKTIONSLINIEN-BOOST %" ein Kästchen ankreuzen.
 GitHub: https://github.com/DTM-Mods/FS25_ProductionBoost2510
 
-Öffne das Menü Produktionsketten und wähle ein Produkt. Unter PRODUKTION findest du "PRODUCTION LINE BOOST %" mit vier Kästchen zum Ankreuzen. Jedes Produkt hat seine eigene Einstellung.
+Öffne das Menü Produktionsketten und wähle ein Produkt. Unter PRODUKTION findest du "PRODUKTIONSLINIEN-BOOST %" mit vier Kästchen zum Ankreuzen. Jedes Produkt hat seine eigene Einstellung.
 
 Was der Boost macht:
 - 1x: alles wie gewohnt.
@@ -40,8 +43,11 @@ Funktioniert mit jeder Produktion: Grundspiel, Karten und Mod-Produktionen.
 
 Multiplayer: nur der Farmmanager kann den Boost ändern. Alle anderen sehen die Einstellung ausgegraut. Die Einstellungen werden mit dem Spielstand gespeichert.
 
-Changelog 1.1.0.3:
-- Beschreibung im ModHub-Aufbau von GIANTS (Kategorie, Preis, Unterhalt bzw. Tasten oben).]]></de>
+Changelog 1.1.0.4:
+- Behoben: eine Liniengeschwindigkeit, die ein anderer Mod setzt (z. B. Factory Profit Calculator), wird jetzt überall gleich geboostet, eine geboostete Linie läuft also nicht mehr nur mit einem Bruchteil ihres Boosts.
+- Behoben: auch der Boost des Lagers wird wiederhergestellt, wenn ein anderer Mod seine Kapazität ändert.
+- Behoben: ein Farmmanager, der zu einer anderen Farm gewechselt ist, kann den Boost der alten Farm nicht mehr ändern.
+- Deutscher Text für die Überschrift "PRODUKTIONSLINIEN-BOOST %".]]></de>
     </description>
     <iconFilename>icon_ProductionBoost.dds</iconFilename>
     <multiplayer supported="true" />
@@ -53,6 +59,6 @@ Changelog 1.1.0.3:
     </extraSourceFiles>
 
     <l10n>
-        <text name="pb_heading"><en>PRODUCTION LINE BOOST %</en></text>
+        <text name="pb_heading"><en>PRODUCTION LINE BOOST %</en><de>PRODUKTIONSLINIEN-BOOST %</de></text>
     </l10n>
 </modDesc>

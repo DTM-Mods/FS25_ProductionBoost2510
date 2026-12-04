@@ -52,20 +52,20 @@ def capacities_changed_by_someone_else_become_the_original():
     game.setm("P", "a", 2)
     game.run("P.storage.capacity = 3000; P.storage.capacities[2] = 1000; P.storage.capacities[3] = 50")
     game.setm("P", "a", 5)
-    check(near(game.ev("P.storage.capacity"), 7500), "STORAGE-004 a changed capacity / 2 is the new original (1500 x 5)")
-    check(near(game.ev("P.storage.capacities[2]"), 2500), "STORAGE-004 the same for a fill type's capacity (500 x 5)")
-    check(near(game.ev("P.storage.capacities[3]"), 125), "STORAGE-004 a new fill type's capacity is taken too (25 x 5)")
-    check(near(game.ev("P.storage.capacities[1]"), 5000), "STORAGE-004 an unchanged capacity keeps its original")
-    game.run("P.storage.capacity = 7500 * (1 + 3e-6)")
+    check(near(game.ev("P.storage.capacity"), 15000), "STORAGE-007 a changed capacity itself is the new original (3000 x 5)")
+    check(near(game.ev("P.storage.capacities[2]"), 5000), "STORAGE-007 the same for a fill type's capacity (1000 x 5)")
+    check(near(game.ev("P.storage.capacities[3]"), 250), "STORAGE-007 a new fill type's capacity is taken too (50 x 5)")
+    check(near(game.ev("P.storage.capacities[1]"), 5000), "STORAGE-007 an unchanged capacity keeps its original")
+    game.run("P.storage.capacity = 15000 * (1 + 3e-6)")
     game.setm("P", "a", 10)
-    check(near(game.ev("P.storage.capacity"), 15000 * (1 + 3e-6), 1e-12),
-          "STORAGE-004 three millionths off is a change: the new original is taken")
-    game.run("P.storage.capacity = 15000 * (1 + 3e-6) * (1 + 0.5e-6)")
+    check(near(game.ev("P.storage.capacity"), 150000 * (1 + 3e-6), 1e-12),
+          "STORAGE-007 three millionths off is a change: the value itself is the new original")
+    game.run("P.storage.capacity = 150000 * (1 + 3e-6) * (1 + 0.5e-6)")
     game.setm("P", "a", 1)
-    check(near(game.ev("P.storage.capacity"), 1500 * (1 + 3e-6), 1e-12), "STORAGE-004 within a millionth the original stays")
+    check(near(game.ev("P.storage.capacity"), 15000 * (1 + 3e-6), 1e-12), "STORAGE-007 within a millionth the original stays")
     game.run("P.storage.capacities[1] = 1200")
     game.setm("P", "a", 2)
-    check(near(game.ev("P.storage.capacities[1]"), 2400), "STORAGE-004 at 1x a changed capacity itself is the original")
+    check(near(game.ev("P.storage.capacities[1]"), 2400), "STORAGE-007 at 1x a changed capacity itself is the original")
 
 
 @test
@@ -76,11 +76,47 @@ def small_capacities_have_a_fixed_tolerance():
     game.run("P.storage.capacity = 0.08 + 0.5e-6")   # 6 millionths of 0.08, but less than 0.000001
     game.setm("P", "a", 5)
     check(near(game.ev("P.storage.capacity"), 0.2, 1e-12),
-          "STORAGE-004 a capacity below 1 less than 0.000001 off keeps the remembered original")
+          "STORAGE-007 a capacity below 1 less than 0.000001 off keeps the remembered original")
     game.run("P.storage.capacity = 0.2 + 3e-6")
     game.setm("P", "a", 1)
-    check(near(game.ev("P.storage.capacity"), 0.04 + 3e-6 / 5, 1e-12),
-          "STORAGE-004 a capacity below 1 more than 0.000001 off is a change: the new original is taken")
+    check(near(game.ev("P.storage.capacity"), 0.2 + 3e-6, 1e-12),
+          "STORAGE-007 a capacity below 1 more than 0.000001 off is a change: the value itself is the new original")
+
+
+@test
+def the_check_puts_the_storage_boost_back():
+    game = game_with_point()
+    game.setm("P", "a", 5)
+    game.setm("P", "b", 2)
+    # another mod writes its own (1x) capacities over the boosted storage
+    game.run("P.storage.capacity = 1500; P.storage.capacities[2] = 600")
+    game.update(1999)
+    check(game.ev("P.storage.capacity") == 1500, "STORAGE-008 nothing happens before the 2-second check")
+    game.update(1)
+    check(near(game.ev("P.storage.capacity"), 7500) and near(game.ev("P.storage.capacities[2]"), 3000),
+          f"STORAGE-008 the check takes the written capacities as 1x and boosts them by the highest line (5x): {caps(game)}")
+    check(near(game.ev("P.storage.pbBase.capacity"), 1500), "STORAGE-008 the written capacity is the new original")
+    check(near(game.ev("P.storage.capacities[1]"), 5000), "STORAGE-008 a capacity nobody touched stays as it was")
+    game.update(2000)
+    check(near(game.ev("P.storage.capacity"), 7500) and near(game.ev("P.storage.capacities[2]"), 3000),
+          "STORAGE-008 a later check leaves the boosted capacities as they are")
+    # the storage of a point whose lines are all at 1x is not checked
+    game.setm("P", "a", 1)
+    game.setm("P", "b", 1)
+    game.run("P.storage.capacity = 1700")
+    game.update(2000)
+    check(game.ev("P.storage.capacity") == 1700, "STORAGE-008 a point with every line at 1x is not checked")
+    # several boosted lines on one point: checked once per check (2x stays 2x, not 4x)
+    game.setm("P", "a", 2)
+    game.setm("P", "b", 2)
+    game.setm("P", "c", 2)
+    game.run("""P.storage.capacity = 1000
+        storageChecks = 0
+        local apply = ProductionBoost.applyStorage
+        ProductionBoost.applyStorage = function(point) storageChecks = storageChecks + 1 return apply(point) end""")
+    game.update(2000)
+    check(near(game.ev("P.storage.capacity"), 2000), "STORAGE-008 three boosted lines on one point: 1000 x 2")
+    check(game.ev("storageChecks") == 1, "STORAGE-008 the point's storage is checked once per check, not per line")
 
 
 @test

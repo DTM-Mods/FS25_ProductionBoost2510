@@ -137,6 +137,26 @@ def the_server_checks_the_sender():
 
 
 @test
+def the_sender_must_still_be_in_the_owning_farm():
+    server = machine()
+    client = machine(server=False)
+    # farm 1's manager (11) switched to farm 2; farm 1 still lists 11 as its manager
+    server.run("joinFarm(11, 2)")
+    check(server.ev("farms[1]:isUserFarmManager(11)") is True, "MP-017 (setup) farm 1 still lists the player as manager")
+    transfer(client, 'ProductionBoostEvent.new(P, "a", 5)', server, "newConnection(false, newUser(11))")
+    check(server.mult("A") == 1 and server.ev("#broadcasts") == 0,
+          "MP-017 a manager who switched to another farm can't change the old farm's production")
+    check(server.logged("INFO: [ProductionBoost] refused a change from a player who is not the farm manager") is not None,
+          "MP-017 refused like in MP-013, with the log line")
+    server.run("joinFarm(11, nil)")
+    transfer(client, 'ProductionBoostEvent.new(P, "a", 5)', server, "newConnection(false, newUser(11))")
+    check(server.mult("A") == 1, "MP-017 a player in no farm is refused")
+    server.run("joinFarm(11, 1)")
+    transfer(client, 'ProductionBoostEvent.new(P, "a", 5)', server, "newConnection(false, newUser(11))")
+    check(server.mult("A") == 5 and server.ev("#broadcasts") == 1, "MP-017 back in farm 1 the change is accepted")
+
+
+@test
 def accepted_changes_are_sent_only_when_made():
     server = machine()
     client = machine(server=False)

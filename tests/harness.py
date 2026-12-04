@@ -267,13 +267,19 @@ Mission00 = {onStartMission = function(self) calls[#calls + 1] = "mission.start"
 FarmManager = {SPECTATOR_FARM_ID = 0}
 farms = {}
 g_farmManager = {}
+userFarms = {}   -- userId -> the farm id the player is in now
 function g_farmManager:getFarmById(id) return farms[id] end
+function g_farmManager:getFarmByUserId(userId) return farms[userFarms[userId]] end
+-- a farm; its managers are in it unless they already joined another farm
 function newFarm(id, managers)
     local f = {farmId = id, managers = managers or {}}
     function f:isUserFarmManager(userId) return self.managers[userId] == true end
     farms[id] = f
+    for userId in pairs(f.managers) do userFarms[userId] = userFarms[userId] or id end
     return f
 end
+-- a player switches farms (the farm they left may still list them as its manager)
+function joinFarm(userId, farmId) userFarms[userId] = farmId end
 function newUser(id) return {id = id, getId = function(self) return self.id end} end
 
 -- the mission

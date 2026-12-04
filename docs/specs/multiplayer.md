@@ -26,6 +26,9 @@ and sends it to all players; a player who joins gets the boosts with the product
   line id or a multiplier that isn't 1, 2, 5 or 10 sends nothing.
 - **MP-015** On a client, an event from the server is set without a permission check.
 - **MP-016** An event whose production point is unknown (nil) is ignored.
+- **MP-017** In multiplayer the server accepts a change from a client only while that player is in the farm that
+  owns the production (`g_farmManager:getFarmByUserId`): a farm manager who switched to another farm, or a player
+  in no farm, is refused like in MP-013, even when the owning farm still lists the player as its manager.
 
 ## Joining players
 - **MP-020** With a production point's own data the server writes, to a joining client, the number of its lines not

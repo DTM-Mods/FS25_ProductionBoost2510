@@ -92,24 +92,47 @@ def missing_values_are_left_alone():
 def values_changed_by_someone_else_become_the_original():
     game = game_with_line()
     game.setm("P", "carton", 2)
-    # another mod writes a new (boosted) value: 100 cycles at 2x means an original of 50
+    # another mod writes its own (unboosted) value: 100 cycles is the new 1x original
     game.run("A.cyclesPerMonth = 100")
     game.setm("P", "carton", 5)
-    check(near(game.field("A", "cyclesPerMonth"), 250), "BOOST-013 a changed value / current multiplier is the new original")
-    check(near(game.ev("A.pbBase.cyclesPerMonth"), 50), "BOOST-013 the remembered original is 50")
-    check(near(game.field("A", "costsPerActiveMonth"), 600), "BOOST-013 unchanged values keep their original")
+    check(near(game.field("A", "cyclesPerMonth"), 500), "BOOST-015 a changed value itself is the new 1x original (100 x 5)")
+    check(near(game.ev("A.pbBase.cyclesPerMonth"), 100), "BOOST-015 the remembered original is 100")
+    check(near(game.field("A", "costsPerActiveMonth"), 600), "BOOST-015 unchanged values keep their original")
     # a change inside the tolerance (a millionth) keeps the remembered original
     game.run("A.costsPerActiveMonth = 600 * (1 + 0.5e-6)")
     game.setm("P", "carton", 10)
-    check(near(game.field("A", "costsPerActiveMonth"), 1200), "BOOST-013 within a millionth the original stays 120")
+    check(near(game.field("A", "costsPerActiveMonth"), 1200), "BOOST-015 within a millionth the original stays 120")
     game.run("A.costsPerActiveMonth = 1200 * (1 + 3e-6)")
     game.setm("P", "carton", 1)
-    check(near(game.field("A", "costsPerActiveMonth"), 120 * (1 + 3e-6), 1e-12),
-          "BOOST-013 three millionths off is a change: the new original is taken")
+    check(near(game.field("A", "costsPerActiveMonth"), 1200 * (1 + 3e-6), 1e-12),
+          "BOOST-015 three millionths off is a change: the value itself is the new original")
     # on a line at 1x a changed value is simply the new original
     game.run("A.cyclesPerHour = 7")
     game.setm("P", "carton", 2)
-    check(near(game.field("A", "cyclesPerHour"), 14), "BOOST-013 at 1x the changed value itself is the new original")
+    check(near(game.field("A", "cyclesPerHour"), 14), "BOOST-015 at 1x the changed value itself is the new original")
+
+
+@test
+def the_boost_and_the_check_agree_on_other_mods_values():
+    # the spec's example: 24 cycles at 2x (48), another mod sets 24 again, then the player picks 10x
+    game = new_game()
+    game.run('P = newPoint(); A = newLine(P, "cartonRoll", "Carton Roll", 24, 120)')
+    game.setm("P", "cartonRoll", 2)
+    game.run("A.cyclesPerMonth = 24")
+    game.setm("P", "cartonRoll", 10)
+    check(near(game.field("A", "cyclesPerMonth"), 240), "BOOST-015 the line runs 240 cycles at 10x, not 120")
+    # the same value, found by the check instead, gives the same result
+    other = new_game()
+    other.run('P = newPoint(); A = newLine(P, "cartonRoll", "Carton Roll", 24, 120)')
+    other.setm("P", "cartonRoll", 2)
+    other.run("A.cyclesPerMonth = 24")
+    other.update(2000)
+    other.setm("P", "cartonRoll", 10)
+    check(near(other.field("A", "cyclesPerMonth"), 240), "BOOST-015 the same rule as the 2-second check (BOOST-020)")
+    # a mod that writes a value at 10x: the next same-boost apply (e.g. at the mission start) keeps it boosted
+    game.run("A.cyclesPerMonth = 30")
+    game.setm("P", "cartonRoll", 10)
+    check(near(game.field("A", "cyclesPerMonth"), 300), "BOOST-015 setting 10x again on a written 30 gives 300")
 
 
 @test
@@ -121,11 +144,11 @@ def values_below_1_have_a_fixed_tolerance():
     game.run(f"A.cyclesPerMinute = {2 * base} + 0.5e-6")
     game.setm("P", "carton", 5)
     check(near(game.field("A", "cyclesPerMinute"), 5 * base, 1e-12),
-          "BOOST-013 a value below 1 that is less than 0.000001 off keeps the remembered original")
+          "BOOST-015 a value below 1 that is less than 0.000001 off keeps the remembered original")
     game.run(f"A.cyclesPerMinute = {5 * base} + 3e-6")
     game.setm("P", "carton", 1)
-    check(near(game.field("A", "cyclesPerMinute"), base + 3e-6 / 5, 1e-12),
-          "BOOST-013 a value below 1 that is more than 0.000001 off is a change: the new original is taken")
+    check(near(game.field("A", "cyclesPerMinute"), 5 * base + 3e-6, 1e-12),
+          "BOOST-015 a value below 1 that is more than 0.000001 off is a change: the value itself is the new original")
 
 
 @test
@@ -187,21 +210,22 @@ def the_check_runs_every_two_seconds():
 
 
 @test
-def lines_at_1x_and_the_storage_are_not_checked():
+def lines_at_1x_are_not_checked():
     game = game_with_line()
     game.setm("P", "carton", 2)
     game.setm("P", "carton", 1)
     game.run("A.cyclesPerMonth = 33")
     game.update(2000)
-    check(game.field("A", "cyclesPerMonth") == 33, "BOOST-022 a line set back to 1x keeps what another mod writes")
-    check(game.ev("ProductionBoost.boosted[A]") is None, "BOOST-022 a line at 1x is off the list of boosted lines")
+    check(game.field("A", "cyclesPerMonth") == 33, "BOOST-024 a line set back to 1x keeps what another mod writes")
+    check(game.ev("ProductionBoost.boosted[A]") is None, "BOOST-024 a line at 1x is off the list of boosted lines")
     game.setm("P", "carton", 5)
     game.run('A.cyclesPerHour = "fast"; A.pbBase.costsPerActiveHour = nil; A.costsPerActiveHour = 99')
+    game.update(2000)
+    check(game.field("A", "cyclesPerHour") == "fast", "BOOST-024 a value that is not a number is skipped")
+    check(game.field("A", "costsPerActiveHour") == 99, "BOOST-024 a value without a remembered original is skipped")
     game.run("P.storage.capacity = 1234")
     game.update(2000)
-    check(game.field("A", "cyclesPerHour") == "fast", "BOOST-022 a value that is not a number is skipped")
-    check(game.field("A", "costsPerActiveHour") == 99, "BOOST-022 a value without a remembered original is skipped")
-    check(game.ev("P.storage.capacity") == 1234, "BOOST-022 the check doesn't touch the storage")
+    check(near(game.ev("P.storage.capacity"), 1234 * 5), "BOOST-024 the storage of a checked line is checked too")
 
 
 @test

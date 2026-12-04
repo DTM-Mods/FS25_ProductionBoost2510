@@ -1,5 +1,15 @@
 # Production Boost - Patch notes
 
+## 1.1.0.4
+
+- Fixed: a line's speed set by another mod (such as Factory Profit Calculator) is now boosted the same way everywhere.
+  Before, changing the boost right after such a mod wrote its value could leave the line at a fraction of its boost
+  (for example 24 cycles a month at 10x instead of 240).
+- Fixed: the storage's boost is put back within 2 seconds when another mod writes its own capacity over it, like the
+  line values already were.
+- Fixed: a farm manager who switched to another farm can no longer change the boost of the old farm's productions.
+- German text for the "PRODUCTION LINE BOOST %" heading (`PRODUKTIONSLINIEN-BOOST %`).
+
 ## 1.1.0.3
 
 - Description in GIANTS' ModHub layout (category, price, upkeep or hotkeys at the top).

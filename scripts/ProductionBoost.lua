@@ -35,7 +35,8 @@ function ProductionBoost.getMultiplier(production)
 end
 
 -- Sets the line's multiplier. The original values are remembered the first time; if another mod changed a value since
--- (e.g. a factory editor), the remembered original is taken from the current value again.
+-- (e.g. a factory editor), that value is the new 1x original: other mods write their own unboosted values (the same
+-- rule as the check in update).
 function ProductionBoost.apply(production, mult)
     if production == nil or not ProductionBoost.isValidMultiplier(mult) then
         return false
@@ -47,7 +48,7 @@ function ProductionBoost.apply(production, mult)
         if type(current) == "number" then
             local base = production.pbBase[field]
             if base == nil or math.abs(base * old - current) > 0.000001 * math.max(1, math.abs(current)) then
-                base = current / old
+                base = current
             end
             production.pbBase[field] = base
             production[field] = base * mult
@@ -64,7 +65,7 @@ local function nearly(a, b)
 end
 
 -- Storage (inputs and outputs share one storage per production point): capacity x the highest boost of the point's
--- lines. Same "remember the original, re-take it if someone else changed it" rule as the line values.
+-- lines. Same rule as the line values: remember the original; a capacity someone else wrote is the new 1x original.
 function ProductionBoost.applyStorage(productionPoint)
     local storage = productionPoint ~= nil and productionPoint.storage or nil
     if storage == nil or type(storage.capacity) ~= "number" then
@@ -81,13 +82,13 @@ function ProductionBoost.applyStorage(productionPoint)
     storage.pbBase = storage.pbBase or {capacities = {}}
     local base = storage.pbBase
     if base.capacity == nil or not nearly(base.capacity * old, storage.capacity) then
-        base.capacity = storage.capacity / old
+        base.capacity = storage.capacity
     end
     storage.capacity = base.capacity * mult
     for fillType, current in pairs(storage.capacities or {}) do
         local b = base.capacities[fillType]
         if b == nil or not nearly(b * old, current) then
-            b = current / old
+            b = current
         end
         base.capacities[fillType] = b
         storage.capacities[fillType] = b * mult
@@ -95,14 +96,16 @@ function ProductionBoost.applyStorage(productionPoint)
     storage.pbMultiplier = mult
 end
 
--- Another mod may write its own (1x) value over a boosted line, e.g. FS25_FactoryProfitCalculator re-applies its
--- overrides for a while after loading. Take that value as the new original and put the boost back on top of it.
+-- Another mod may write its own (1x) value over a boosted line or its storage, e.g. FS25_FactoryProfitCalculator
+-- re-applies its overrides (cycles and capacities) for a while after loading. Take that value as the new original and
+-- put the boost back on top of it.
 function ProductionBoost:update(dt)
     ProductionBoost.checkTimer = ProductionBoost.checkTimer + dt
     if ProductionBoost.checkTimer < ProductionBoost.CHECK_INTERVAL then
         return
     end
     ProductionBoost.checkTimer = 0
+    local points = {}
     for production in pairs(ProductionBoost.boosted) do
         local mult = production.pbMultiplier or 1
         local base = production.pbBase
@@ -119,6 +122,12 @@ function ProductionBoost:update(dt)
                 end
             end
         end
+        if production.pbProductionPoint ~= nil then
+            points[production.pbProductionPoint] = true
+        end
+    end
+    for productionPoint in pairs(points) do
+        ProductionBoost.applyStorage(productionPoint)
     end
 end
 
@@ -181,7 +190,13 @@ function ProductionBoost.connectionCanEdit(productionPoint, connection)
     if user == nil then
         return false
     end
-    return ProductionBoost.isFarmManager(productionPoint:getOwnerFarmId(), user:getId())
+    -- the player must still be in the owning farm: a manager who switched farms may still be listed as its manager
+    local farmId = productionPoint:getOwnerFarmId()
+    local userFarm = g_farmManager:getFarmByUserId(user:getId())
+    if userFarm == nil or userFarm.farmId ~= farmId then
+        return false
+    end
+    return ProductionBoost.isFarmManager(farmId, user:getId())
 end
 
 -- Player asked for a new multiplier (menu click).

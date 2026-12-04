@@ -7,10 +7,12 @@ put on the game's classes when they load, and the numbers the docs state.
   multiplayer and loads `scripts/ProductionBoost.lua`, `scripts/ProductionBoostEvent.lua` and
   `scripts/ProductionBoostMenu.lua`, in that order.
 - **PKG-002** The l10n text `pb_heading` is `PRODUCTION LINE BOOST %` in English, and the README, the patch notes and
-  both descriptions name it that way.
+  the English description name it that way.
 - **PKG-003** The README and the English and German descriptions name the multipliers the code has: 1x, 2x, 5x and
   10x.
 - **PKG-004** Every file the mod loads ships with it: the three scripts and the icon.
+- **PKG-005** The l10n text `pb_heading` has a German text, `PRODUKTIONSLINIEN-BOOST %`, and the German description
+  names it that way.
 
 ## Hooks
 - **PKG-010** Loading the scripts registers the mod's update with the game, logs `[ProductionBoost] loaded

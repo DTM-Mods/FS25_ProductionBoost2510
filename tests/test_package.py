@@ -22,10 +22,19 @@ def the_heading_text_in_the_docs():
     check(heading == "PRODUCTION LINE BOOST %", f"PKG-002 pb_heading is PRODUCTION LINE BOOST % in English: {heading}")
     docs = {"README.md": (ROOT / "README.md").read_text(encoding="utf-8"),
             "PATCH_NOTES.md": (ROOT / "PATCH_NOTES.md").read_text(encoding="utf-8"),
-            "description en": MODDESC.findtext("description/en"),
-            "description de": MODDESC.findtext("description/de")}
+            "description en": MODDESC.findtext("description/en")}
     for name, text in docs.items():
         check(f'"{heading}"' in text, f"PKG-002 {name} names the heading as the game shows it")
+
+
+@test
+def the_heading_in_german():
+    texts = {t.get("name"): t for t in MODDESC.find("l10n")}
+    german = texts["pb_heading"].findtext("de")
+    check(german == "PRODUKTIONSLINIEN-BOOST %", f"PKG-005 pb_heading has the German text PRODUKTIONSLINIEN-BOOST %: {german}")
+    description = MODDESC.findtext("description/de")
+    check(f'"{german}"' in description and '"PRODUCTION LINE BOOST %"' not in description,
+          "PKG-005 the German description names the German heading")
 
 
 @test
