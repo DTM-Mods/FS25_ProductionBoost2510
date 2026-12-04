@@ -1,5 +1,13 @@
 # Production Boost - Patch notes
 
+## 1.1.0.5
+
+- The game log now lists saved boosts with an unknown multiplier (not 1, 2, 5 or 10) separately: `loaded <n> boosted
+  line(s) from the savegame (<m> no longer found, <k> with a multiplier that isn't 1, 2, 5 or 10)`. Before, they
+  were counted as "no longer found". Such a line still starts at 1x.
+- Fixed: a boost change that reaches the server while no game is loaded no longer causes a script error; it is
+  refused.
+
 ## 1.1.0.4
 
 - Fixed: a line's speed set by another mod (such as Factory Profit Calculator) is now boosted the same way everywhere.

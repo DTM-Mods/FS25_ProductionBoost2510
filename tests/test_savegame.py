@@ -176,10 +176,26 @@ def the_mission_start_sets_every_entry_again():
     ])
     game.run("Mission00.onStartMission(g_currentMission)")
     check(game.mult("A") == 5 and game.mult("C") == 10, "SAVE-020 the mission start sets every saved entry")
-    check(game.logged("INFO: [ProductionBoost] loaded 3 boosted line(s) from the savegame (3 no longer found)") is not None,
-          f"SAVE-020 the log counts the entries set and those that could not be: {game.logs()}")
+    check(game.logged("INFO: [ProductionBoost] loaded 3 boosted line(s) from the savegame (2 no longer found, "
+                      "1 with a multiplier that isn't 1, 2, 5 or 10)") is not None,
+          f"SAVE-021 the entry with multiplier 7 is counted on its own, not as no longer found: {game.logs()}")
+    check(game.mult("B") == 1, "SAVE-021 the line with multiplier 7 stays at 1x")
     check(game.ev("ProductionBoost.savedLines") is None, "SAVE-020 the file's contents are forgotten")
     check(game.ev("called('mission.start')") == 1, "SAVE-020 (the game's own mission start still runs)")
+    plain = loading_game([
+        {"placeable": "pl1", "production": "a", "multiplier": "5"},
+        {"placeable": "gone", "production": "a", "multiplier": "5"},
+        {"placeable": "pl1", "production": "removed", "multiplier": "2"},
+    ])
+    plain.run("Mission00.onStartMission(g_currentMission)")
+    check(plain.logged("INFO: [ProductionBoost] loaded 1 boosted line(s) from the savegame (2 no longer found)")
+          is not None,
+          f"SAVE-020 the log counts the entries set and those whose placeable or line is gone: {plain.logs()}")
+    gone7 = loading_game([{"placeable": "gone", "production": "a", "multiplier": "7"}])
+    gone7.run("Mission00.onStartMission(g_currentMission)")
+    check(gone7.logged("INFO: [ProductionBoost] loaded 0 boosted line(s) from the savegame (1 no longer found)")
+          is not None,
+          f"SAVE-021 only an entry whose line exists is counted for its multiplier: {gone7.logs()}")
     empty = loading_game([])
     empty.run("Mission00.onStartMission(g_currentMission)")
     check(not any("boosted line(s)" in l for l in empty.logs()), "SAVE-020 an empty file logs nothing")

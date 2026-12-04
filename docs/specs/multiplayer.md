@@ -8,7 +8,8 @@ and sends it to all players; a player who joins gets the boosts with the product
 - **MP-002** In multiplayer the local player can change it only when the production belongs to the farm the player
   is in and the player is that farm's manager.
 - **MP-003** No farm (nil), the spectator farm, no user id, a farm that doesn't exist, no production point or no
-  mission all mean: no change allowed.
+  mission all mean: no change allowed. This holds both for the local player (MP-002) and for a change a client sends
+  to the server (MP-013): the server's check refuses it without an error.
 
 ## A change
 - **MP-010** A click on the server (single player or host) sets the boost right away and, when the change is made

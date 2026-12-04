@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
 <modDesc descVersion="116">
     <author>PropaineX</author>
-    <version>1.1.0.4</version>
+    <version>1.1.0.5</version>
     <title>
         <en>Production Boost</en>
     </title>
@@ -22,11 +22,9 @@ Works with every production: base game, maps and mod productions.
 
 Multiplayer: only the farm manager can change the boost. Everyone else sees the setting grayed out. Settings are saved with the savegame.
 
-Changelog 1.1.0.4:
-- Fixed: a line's speed set by another mod (such as Factory Profit Calculator) is now boosted the same way everywhere, so a boosted line no longer runs at a fraction of its boost.
-- Fixed: the storage's boost is put back too when another mod changes its capacity.
-- Fixed: a farm manager who switched to another farm can no longer change the old farm's boost.
-- German text for the "PRODUCTION LINE BOOST %" heading.]]></en>
+Changelog 1.1.0.5:
+- The game log now lists saved boosts with an unknown multiplier separately instead of calling them "no longer found".
+- Fixed: a boost change that reaches the server while no game is loaded no longer causes a script error.]]></en>
         <de><![CDATA[Beschreibung: Beschleunigt jede Produktionslinie 1x, 2x, 5x oder 10x, für jedes Produkt einzeln einstellbar.
 Tastenkombinationen: keine, der Boost wird im Menü Produktionsketten eingestellt: ein Produkt wählen und unter "PRODUKTIONSLINIEN-BOOST %" ein Kästchen ankreuzen.
 GitHub: https://github.com/DTM-Mods/FS25_ProductionBoost2510
@@ -43,11 +41,9 @@ Funktioniert mit jeder Produktion: Grundspiel, Karten und Mod-Produktionen.
 
 Multiplayer: nur der Farmmanager kann den Boost ändern. Alle anderen sehen die Einstellung ausgegraut. Die Einstellungen werden mit dem Spielstand gespeichert.
 
-Changelog 1.1.0.4:
-- Behoben: eine Liniengeschwindigkeit, die ein anderer Mod setzt (z. B. Factory Profit Calculator), wird jetzt überall gleich geboostet, eine geboostete Linie läuft also nicht mehr nur mit einem Bruchteil ihres Boosts.
-- Behoben: auch der Boost des Lagers wird wiederhergestellt, wenn ein anderer Mod seine Kapazität ändert.
-- Behoben: ein Farmmanager, der zu einer anderen Farm gewechselt ist, kann den Boost der alten Farm nicht mehr ändern.
-- Deutscher Text für die Überschrift "PRODUKTIONSLINIEN-BOOST %".]]></de>
+Changelog 1.1.0.5:
+- Das Spiel-Log führt gespeicherte Boosts mit einem unbekannten Multiplikator jetzt getrennt auf, statt sie "nicht mehr gefunden" zu nennen.
+- Behoben: eine Boost-Änderung, die den Server erreicht, während kein Spiel geladen ist, verursacht keinen Skriptfehler mehr.]]></de>
     </description>
     <iconFilename>icon_ProductionBoost.dds</iconFilename>
     <multiplayer supported="true" />

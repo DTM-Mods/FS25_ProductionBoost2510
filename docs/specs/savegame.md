@@ -22,5 +22,8 @@ line id, and put back before the production loads its stock.
 - **SAVE-013** Lines that are not in the file start at 1x.
 - **SAVE-020** When the mission starts, every saved entry is set again on its line (found by placeable unique id and
   line id), the file's contents are forgotten, and the log says `loaded <n> boosted line(s) from the savegame (<m>
-  no longer found)`, where m counts the entries that could not be set. Nothing is logged when the file had no
-  entries.
+  no longer found)`, where m counts the entries whose placeable or line no longer exists. Nothing is logged when the
+  file had no entries.
+- **SAVE-021** An entry whose line exists but whose multiplier isn't 1, 2, 5 or 10 is not counted as no longer
+  found (SAVE-020): the line stays at 1x (SAVE-011) and the log line then ends with `, <k> with a multiplier that
+  isn't 1, 2, 5 or 10)` instead of `)`, where k counts those entries.

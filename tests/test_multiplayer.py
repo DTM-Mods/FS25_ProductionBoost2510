@@ -61,6 +61,12 @@ def no_farm_no_user_no_change():
     check(can_edit(game, "P") is False, "MP-003 a production without a farm: not allowed")
     game.run("P.farmId = 1; g_currentMission.farmId = 1; g_currentMission = nil")
     check(game.ev("ProductionBoost.localPlayerCanEdit(P)") is False, "MP-003 no mission: not allowed")
+    server = machine()
+    check(server.ev("ProductionBoost.connectionCanEdit(nil, newConnection(false, newUser(11)))") is False,
+          "MP-003 the server's check: no production point is refused without an error")
+    server.run("g_currentMission = nil")
+    check(server.ev("ProductionBoost.connectionCanEdit(P, newConnection(false, newUser(11)))") is False,
+          "MP-003 the server's check: no mission is refused without an error")
 
 
 @test

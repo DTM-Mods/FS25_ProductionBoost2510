@@ -183,6 +183,9 @@ end
 
 function ProductionBoost.connectionCanEdit(productionPoint, connection)
     local mission = g_currentMission
+    if productionPoint == nil or mission == nil then
+        return false
+    end
     if mission.missionDynamicInfo == nil or not mission.missionDynamicInfo.isMultiplayer then
         return true
     end
@@ -362,19 +365,24 @@ function ProductionBoost.loadFromSavegame()
             byPlaceable[uniqueId] = productionPoint
         end
     end
-    local applied, missing = 0, 0
+    local applied, missing, invalid = 0, 0, 0
     for uniqueId, lines in pairs(ProductionBoost.getSavedLines()) do
         for _, entry in ipairs(lines) do
             local production = ProductionBoost.getProduction(byPlaceable[uniqueId], entry.id)
-            if production ~= nil and ProductionBoost.apply(production, entry.mult) then
+            if production == nil then
+                missing = missing + 1
+            elseif ProductionBoost.apply(production, entry.mult) then
                 applied = applied + 1
             else
-                missing = missing + 1
+                invalid = invalid + 1 -- the line exists, the multiplier isn't 1/2/5/10: it stays at 1x
             end
         end
     end
     ProductionBoost.savedLines = nil
-    if applied + missing > 0 then
+    if invalid > 0 then
+        log("loaded %d boosted line(s) from the savegame (%d no longer found, %d with a multiplier that isn't 1, 2, 5 or 10)",
+            applied, missing, invalid)
+    elseif applied + missing > 0 then
         log("loaded %d boosted line(s) from the savegame (%d no longer found)", applied, missing)
     end
 end
